@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 
 // material-ui
-import { Grid, Typography } from '@mui/material';
+import { Box, Grid, Typography } from '@mui/material';
 
 // third-party
 import Chart from 'react-apexcharts';
@@ -10,7 +10,6 @@ import Chart from 'react-apexcharts';
 import SkeletonTotalGrowthBarChart from 'ui-component/cards/Skeleton/TotalGrowthBarChart';
 import MainCard from 'ui-component/cards/MainCard';
 import { gridSpacing } from 'store/constant';
-import { Box } from '@mui/material';
 
 // ==============================|| DASHBOARD DEFAULT - TOTAL GROWTH BAR CHART ||============================== //
 
@@ -23,12 +22,15 @@ const StatisticalBarChart = ({ isLoading, chartDatas }) => {
       {isLoading ? (
         <SkeletonTotalGrowthBarChart />
       ) : (
-        <MainCard>
+        <MainCard sx={{ borderRadius: 2 }}>
           <Grid container spacing={gridSpacing}>
             <Grid item xs={12}>
               <Grid container alignItems="center" justifyContent="space-between">
                 <Grid item>
-                  <Typography variant="h3">统计</Typography>
+                  <Typography variant="h3">近 7 日模型消耗</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    按模型汇总额度消耗，帮助快速判断主要成本来源。
+                  </Typography>
                 </Grid>
               </Grid>
             </Grid>
@@ -58,7 +60,8 @@ const StatisticalBarChart = ({ isLoading, chartDatas }) => {
 };
 
 StatisticalBarChart.propTypes = {
-  isLoading: PropTypes.bool
+  isLoading: PropTypes.bool,
+  chartDatas: PropTypes.object
 };
 
 export default StatisticalBarChart;

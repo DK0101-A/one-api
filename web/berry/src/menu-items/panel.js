@@ -22,7 +22,7 @@ const panel = {
   children: [
     {
       id: 'dashboard',
-      title: '总览',
+      title: '控制台',
       type: 'item',
       url: '/panel/dashboard',
       icon: icons.IconDashboard,
@@ -40,7 +40,7 @@ const panel = {
     },
     {
       id: 'token',
-      title: '令牌',
+      title: 'API Key',
       type: 'item',
       url: '/panel/token',
       icon: icons.IconKey,
@@ -48,7 +48,7 @@ const panel = {
     },
     {
       id: 'log',
-      title: '日志',
+      title: '账单',
       type: 'item',
       url: '/panel/log',
       icon: icons.IconArticle,
@@ -56,7 +56,7 @@ const panel = {
     },
     {
       id: 'redemption',
-      title: '兑换',
+      title: '兑换码',
       type: 'item',
       url: '/panel/redemption',
       icon: icons.IconCoin,
@@ -82,7 +82,7 @@ const panel = {
     },
     {
       id: 'profile',
-      title: '我的',
+      title: '账户',
       type: 'item',
       url: '/panel/profile',
       icon: icons.IconUserScan,
