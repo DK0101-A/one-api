@@ -1,6 +1,7 @@
 // material-ui
 import logoLight from 'assets/images/logo.svg';
 import logoDark from 'assets/images/logo-white.svg';
+import d1hubLogo from 'assets/images/d1hub-logo.png';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 
@@ -17,9 +18,9 @@ import { useTheme } from '@mui/material/styles';
 const Logo = () => {
   const siteInfo = useSelector((state) => state.siteInfo);
   const theme = useTheme();
-  const logo = theme.palette.mode === 'light' ? logoLight : logoDark;
+  const logo = d1hubLogo || (theme.palette.mode === 'light' ? logoLight : logoDark);
 
-  return <img src={siteInfo.logo || logo} alt={siteInfo.system_name} height="42" style={{ objectFit: 'contain' }} />;
+  return <img src={logo} alt={siteInfo.system_name || 'D1 Hub'} height="42" width="42" style={{ objectFit: 'contain' }} />;
 };
 
 export default Logo;
