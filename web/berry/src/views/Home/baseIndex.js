@@ -21,7 +21,7 @@ const BaseIndex = () => (
             </Typography>
             <Typography variant="h4" sx={{ fontSize: '1.5rem', color: '#fff', lineHeight: 1.5 }}>
               AI 多能力聚合网络 <br />
-              一个 API Key 调用多家主流模型 <br />
+              更多适应性场景，为你的 AI 时代保驾护航 <br />
               统一额度，统一账单，统一管理
             </Typography>
             <Button
