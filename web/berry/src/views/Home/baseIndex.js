@@ -1,7 +1,7 @@
 import { Box, Typography, Button, Container, Stack } from '@mui/material';
 import Grid from '@mui/material/Unstable_Grid2';
 import { Link as RouterLink } from 'react-router-dom';
-import { IconKey, IconRocket } from '@tabler/icons-react';
+import { IconRocket } from '@tabler/icons-react';
 
 const BaseIndex = () => (
   <Box
@@ -24,15 +24,6 @@ const BaseIndex = () => (
               更多适应性场景，为你的 AI 时代保驾护航 <br />
               统一额度，统一账单，统一管理
             </Typography>
-            <Button
-              variant="contained"
-              startIcon={<IconKey size={18} />}
-              component={RouterLink}
-              to="/login"
-              sx={{ backgroundColor: '#2dd4bf', color: '#052e2b', width: 'fit-content', boxShadow: 'none', '&:hover': { backgroundColor: '#5eead4' } }}
-            >
-              登录控制台
-            </Button>
             <Button
               variant="outlined"
               startIcon={<IconRocket size={18} />}

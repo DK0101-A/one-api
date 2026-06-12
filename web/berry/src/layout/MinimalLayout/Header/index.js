@@ -87,7 +87,7 @@ const Header = () => {
               </>
             ) : (
               <Button component={Link} variant="contained" to="/login" color="primary">
-                登录
+                登录 / 注册
               </Button>
             )}
           </>
@@ -144,7 +144,7 @@ const Header = () => {
                       </ListItemButton>
                     ) : (
                       <ListItemButton component={Link} variant="contained" to="/login" color="primary">
-                        登录
+                        登录 / 注册
                       </ListItemButton>
                     )}
                   </List>
