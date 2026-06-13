@@ -4,7 +4,8 @@ import { showError } from 'utils/common';
 import { marked } from 'marked';
 import { Box, Button, Chip, Container, Divider, Grid, Link, Stack, Typography, useTheme } from '@mui/material';
 import MainCard from 'ui-component/cards/MainCard';
-import d1hubLogo from 'assets/images/d1hub-logo.png';
+import dayoneaiLogo from 'assets/images/ecosystem/dayoneai-icon.png';
+import d1sportsLogo from 'assets/images/ecosystem/d1sports-icon.png';
 import d1alphaLogo from 'assets/images/ecosystem/d1alpha.svg';
 import {
   IconApi,
@@ -24,14 +25,14 @@ const ecosystemLinks = [
     title: 'DayOneAI',
     description: 'DayOne 生态门户与品牌入口',
     href: 'https://www.dayoneai.net',
-    logo: d1hubLogo,
+    logo: dayoneaiLogo,
     icon: IconNetwork
   },
   {
     title: 'D1Sports',
     description: 'AI 运动教练与视频分析场景',
     href: 'https://www.dayoneai.net/d1sports/',
-    logo: d1hubLogo,
+    logo: d1sportsLogo,
     icon: IconBuildingStore
   },
   {
