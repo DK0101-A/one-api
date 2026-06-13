@@ -16,7 +16,8 @@ import {
   Button,
   Tooltip,
   Stack,
-  ButtonGroup
+  ButtonGroup,
+  Typography
 } from '@mui/material';
 
 import TableSwitch from 'ui-component/Switch';
@@ -58,7 +59,10 @@ export default function TokensTableRow({ item, manageToken, handleOpenModal, set
   const [menuItems, setMenuItems] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [statusSwitch, setStatusSwitch] = useState(item.status);
+  const [showKey, setShowKey] = useState(false);
   const siteInfo = useSelector((state) => state.siteInfo);
+  const fullKey = `sk-${item.key}`;
+  const maskedKey = fullKey.length > 18 ? `${fullKey.slice(0, 10)}••••••${fullKey.slice(-6)}` : 'sk-••••••';
 
   const handleDeleteOpen = () => {
     handleCloseMenu();
@@ -171,6 +175,25 @@ export default function TokensTableRow({ item, manageToken, handleOpenModal, set
         <TableCell>{item.name}</TableCell>
 
         <TableCell>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 250 }}>
+            <Typography
+              variant="body2"
+              component="code"
+              sx={{
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                wordBreak: 'break-all',
+                color: 'text.secondary'
+              }}
+            >
+              {showKey ? fullKey : maskedKey}
+            </Typography>
+            <Button size="small" variant="text" onClick={() => setShowKey(!showKey)} sx={{ minWidth: 48 }}>
+              {showKey ? '隐藏' : '显示'}
+            </Button>
+          </Stack>
+        </TableCell>
+
+        <TableCell>
           <Tooltip
             title={(() => {
               switch (statusSwitch) {
@@ -214,7 +237,7 @@ export default function TokensTableRow({ item, manageToken, handleOpenModal, set
                   copy(`sk-${item.key}`);
                 }}
               >
-                复制
+                复制 API Key
               </Button>
               <Button size="small" onClick={(e) => handleOpenMenu(e, 'copy')}>
                 <IconCaretDownFilled size={'16px'} />

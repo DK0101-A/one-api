@@ -29,6 +29,7 @@ export default function Token() {
   const [openModal, setOpenModal] = useState(false);
   const [editTokenId, setEditTokenId] = useState(0);
   const siteInfo = useSelector((state) => state.siteInfo);
+  const apiBaseUrl = `${(siteInfo.server_address || window.location.origin).replace(/\/$/, '')}/v1`;
 
   const loadTokens = async (startIdx) => {
     setSearching(true);
@@ -156,7 +157,7 @@ export default function Token() {
       </Stack>
       <Stack mb={2}>
         <Alert severity="info">
-          将 OpenAI API 基础地址 https://api.openai.com 替换为 <b>{siteInfo.server_address}</b>，复制下面的密钥即可使用
+          Base URL：<b>{apiBaseUrl}</b>。API Key 可在列表中查看，或点击「复制 API Key」复制 sk- 开头的密钥。
         </Alert>
       </Stack>
       <Card>
@@ -183,7 +184,7 @@ export default function Token() {
         {searching && <LinearProgress />}
         <PerfectScrollbar component="div">
           <TableContainer sx={{ overflow: 'unset' }}>
-            <Table sx={{ minWidth: 800 }}>
+            <Table sx={{ minWidth: 1040 }}>
               <TokenTableHead />
               <TableBody>
                 {tokens.slice(activePage * ITEMS_PER_PAGE, (activePage + 1) * ITEMS_PER_PAGE).map((row) => (

@@ -75,7 +75,7 @@ const EditModal = ({ open, tokenId, onCancel, onOk }) => {
       if (values.is_edit) {
         showSuccess('令牌更新成功！');
       } else {
-        showSuccess('令牌创建成功，请在列表页面点击复制获取令牌！');
+        showSuccess('API Key 创建成功。请在列表中查看或点击「复制 API Key」获取 sk- 开头的密钥。');
       }
       setSubmitting(false);
       setStatus({ success: true });
