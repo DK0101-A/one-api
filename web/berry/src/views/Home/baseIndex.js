@@ -3,6 +3,8 @@ import Grid from '@mui/material/Unstable_Grid2';
 import { Link as RouterLink } from 'react-router-dom';
 import { IconRocket } from '@tabler/icons-react';
 
+const compatibleEcosystem = ['OpenAI', 'DeepSeek', 'Qwen', 'One API'];
+
 const BaseIndex = () => (
   <Box
     sx={{
@@ -33,6 +35,36 @@ const BaseIndex = () => (
             >
               了解 D1Hub
             </Button>
+            <Box sx={{ pt: 3 }}>
+              <Typography
+                variant="caption"
+                sx={{ display: 'block', mb: 1.5, color: 'rgba(255,255,255,0.56)', letterSpacing: 0 }}
+              >
+                兼容模型与技术生态
+              </Typography>
+              <Stack direction="row" spacing={1.25} useFlexGap flexWrap="wrap">
+                {compatibleEcosystem.map((name) => (
+                  <Box
+                    key={name}
+                    sx={{
+                      minWidth: 104,
+                      height: 38,
+                      px: 2,
+                      border: '1px solid rgba(255,255,255,0.16)',
+                      borderRadius: 1,
+                      display: 'grid',
+                      placeItems: 'center',
+                      bgcolor: 'rgba(255,255,255,0.06)',
+                      color: 'rgba(255,255,255,0.82)',
+                      fontSize: 14,
+                      fontWeight: 700
+                    }}
+                  >
+                    {name}
+                  </Box>
+                ))}
+              </Stack>
+            </Box>
           </Stack>
         </Grid>
       </Grid>

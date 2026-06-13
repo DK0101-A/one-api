@@ -21,6 +21,8 @@ API.interceptors.response.use(
       error.message = error.response.data.message;
     }
 
-    showError(error);
+    if (!error.config?.disableErrorToast) {
+      showError(error);
+    }
   }
 );
