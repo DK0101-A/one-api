@@ -4,6 +4,8 @@ import { showError } from 'utils/common';
 import { marked } from 'marked';
 import { Box, Button, Chip, Container, Divider, Grid, Link, Stack, Typography, useTheme } from '@mui/material';
 import MainCard from 'ui-component/cards/MainCard';
+import d1hubLogo from 'assets/images/d1hub-logo.png';
+import d1alphaLogo from 'assets/images/ecosystem/d1alpha.svg';
 import {
   IconApi,
   IconArrowRight,
@@ -21,32 +23,35 @@ const ecosystemLinks = [
   {
     title: 'DayOneAI',
     description: 'DayOne 生态门户与品牌入口',
-    href: 'https://dayoneai.net',
+    href: 'https://www.dayoneai.net',
+    logo: d1hubLogo,
     icon: IconNetwork
   },
   {
     title: 'D1Sports',
     description: 'AI 运动教练与视频分析场景',
-    href: 'https://github.com/DK0101-A/D1Sports',
+    href: 'https://www.dayoneai.net/d1sports/',
+    logo: d1hubLogo,
     icon: IconBuildingStore
   },
   {
     title: 'D1Alpha',
     description: '量化策略与第二行业验证方向',
-    href: 'https://github.com/DK0101-A/D1Alpha',
-    icon: IconChartLine
+    href: 'https://d1alpha.cn/',
+    logo: d1alphaLogo,
+    icon: IconChartLine,
   },
   {
     title: 'C-World Core',
     description: 'Agent 身份、任务、钱包与交易协议',
-    href: 'https://github.com/DK0101-A/C-World-Core',
-    icon: IconShieldCheck
+    icon: IconShieldCheck,
+    disabled: true
   },
   {
     title: 'D1DAO Genesis',
     description: 'DayOne 未来组织与贡献证明方向',
-    href: 'https://github.com/DK0101-A/D1Sports/blob/main/docs/d1-dao-genesis.md',
-    icon: IconBrain
+    icon: IconBrain,
+    disabled: true
   },
   {
     title: '行业解决方案',
@@ -119,21 +124,34 @@ const AboutCard = ({ item }) => {
               color: 'primary.main'
             }}
           >
-            <Icon size={21} stroke={1.8} />
+            {item.logo ? (
+              <Box
+                component="img"
+                src={item.logo}
+                alt={`${item.title} icon`}
+                sx={{ width: 26, height: 26, objectFit: 'contain' }}
+              />
+            ) : (
+              <Icon size={21} stroke={1.8} />
+            )}
           </Box>
           <Typography variant="h4">{item.title}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
             {item.description}
           </Typography>
-          <Link
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            underline="none"
-            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontWeight: 600 }}
-          >
-            查看入口 <IconExternalLink size={16} />
-          </Link>
+          {item.disabled ? (
+            <Chip label="规划中" size="small" sx={{ width: 'fit-content' }} />
+          ) : (
+            <Link
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="none"
+              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontWeight: 600 }}
+            >
+              查看入口 <IconExternalLink size={16} />
+            </Link>
+          )}
         </Stack>
       </MainCard>
     </Grid>

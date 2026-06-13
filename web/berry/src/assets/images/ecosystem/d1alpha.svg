@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-labelledby="title desc">
+  <title id="title">D1Alpha Platform Icon</title>
+  <desc id="desc">D1 plus alpha badge platform mark.</desc>
+  <defs>
+    <linearGradient id="d1IconCyan" x1="23" y1="44" x2="158" y2="138" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#28DFFF"/>
+      <stop offset="1" stop-color="#007EA6"/>
+    </linearGradient>
+    <linearGradient id="d1IconGold" x1="165" y1="84" x2="211" y2="136" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE06A"/>
+      <stop offset="1" stop-color="#E39A10"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="180" rx="32" fill="#F7FBFF"/>
+  <path d="M24 44h54c36 0 60 21 60 46s-24 46-60 46H24V44Zm33 26v40h19c18 0 29-7 29-20S94 70 76 70H57Z" fill="url(#d1IconCyan)"/>
+  <path d="M130 44h26v92h-26V44Z" fill="url(#d1IconCyan)"/>
+  <circle cx="188" cy="111" r="25" fill="url(#d1IconGold)"/>
+  <text x="188" y="111" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" text-anchor="middle" dominant-baseline="central">α</text>
+</svg>
