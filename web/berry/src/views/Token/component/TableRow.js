@@ -234,7 +234,7 @@ export default function TokensTableRow({ item, manageToken, handleOpenModal, set
               <Button
                 color="primary"
                 onClick={() => {
-                  copy(`sk-${item.key}`);
+                  copy(fullKey, ' API Key');
                 }}
               >
                 复制 API Key
