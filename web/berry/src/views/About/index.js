@@ -145,8 +145,6 @@ const AboutCard = ({ item }) => {
           ) : (
             <Link
               href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
               underline="none"
               sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontWeight: 600 }}
             >
