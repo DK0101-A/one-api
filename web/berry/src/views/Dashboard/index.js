@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { alpha, useTheme } from '@mui/material/styles';
 import { Box, Button, Chip, Divider, Grid, LinearProgress, Stack, Typography } from '@mui/material';
 import {
@@ -7,6 +8,7 @@ import {
   IconArrowRight,
   IconChartBar,
   IconCoin,
+  IconCopy,
   IconKey,
   IconNetwork,
   IconReceipt2,
@@ -17,17 +19,19 @@ import { gridSpacing } from 'store/constant';
 import StatisticalBarChart from './component/StatisticalBarChart';
 import { generateChartOptions, getLastSevenDays } from 'utils/chart';
 import { API } from 'utils/api';
-import { showError, calculateQuota, renderNumber } from 'utils/common';
+import { showError, calculateQuota, renderNumber, copy } from 'utils/common';
 import MainCard from 'ui-component/cards/MainCard';
 
 const Dashboard = () => {
   const theme = useTheme();
+  const siteInfo = useSelector((state) => state.siteInfo);
   const [isLoading, setLoading] = useState(true);
   const [statisticalData, setStatisticalData] = useState([]);
   const [requestChart, setRequestChart] = useState(null);
   const [quotaChart, setQuotaChart] = useState(null);
   const [tokenChart, setTokenChart] = useState(null);
   const [user, setUser] = useState({});
+  const [availableModels, setAvailableModels] = useState([]);
 
   const userDashboard = async () => {
     const res = await API.get('/api/user/dashboard');
@@ -56,11 +60,23 @@ const Dashboard = () => {
     }
   };
 
+  const loadAvailableModels = async () => {
+    const res = await API.get('/api/user/available_models');
+    const { success, message, data } = res.data;
+    if (success) {
+      setAvailableModels(Array.isArray(data) ? data : []);
+    } else {
+      showError(message);
+    }
+  };
+
   useEffect(() => {
     userDashboard();
     loadUser();
+    loadAvailableModels();
   }, []);
 
+  const apiBaseUrl = `${(siteInfo.server_address || window.location.origin).replace(/\/$/, '')}/v1`;
   const quotaValue = Number(user?.quota || 0);
   const usedQuotaValue = Number(user?.used_quota || 0);
   const totalQuotaValue = quotaValue + usedQuotaValue;
@@ -93,7 +109,13 @@ const Dashboard = () => {
     { title: '查看账单', desc: '追踪模型、渠道、Token 和额度消耗', url: '/panel/log', icon: IconReceipt2 },
     { title: '账户充值', desc: '补充 D1Hub 调用额度', url: '/panel/topup', icon: IconWallet }
   ];
-  const modelCapabilities = ['Chat Completions', 'DeepSeek', 'Agent Ready', 'OpenAI API'];
+  const sampleModels = availableModels.slice(0, 8);
+  const sampleModel = sampleModels[0] || 'qwen-plus';
+  const modelCapabilities = sampleModels.length > 0 ? sampleModels : ['qwen-plus', 'qwen-vl-plus', 'deepseek-chat', 'qwen-max'];
+  const curlExample = `curl ${apiBaseUrl}/chat/completions \\
+  -H "Authorization: Bearer sk-..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"${sampleModel}","messages":[{"role":"user","content":"你好，D1Hub"}]}'`;
 
   return (
     <Grid container spacing={gridSpacing}>
@@ -314,28 +336,98 @@ const Dashboard = () => {
       </Grid>
 
       <Grid item xs={12}>
-        <MainCard title="D1Hub 能力入口" contentSX={{ p: 2.5 }} sx={{ borderRadius: 2 }}>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={7}>
-              <Stack spacing={1}>
+        <Grid container spacing={gridSpacing}>
+          <Grid item xs={12} lg={7}>
+            <MainCard title="接入配置" contentSX={{ p: 2.5 }} sx={{ borderRadius: 2, height: '100%' }}>
+              <Stack spacing={2}>
                 <Stack direction="row" spacing={1} alignItems="center">
                   <IconRocket size={22} color={theme.palette.primary.main} />
-                  <Typography variant="h4">面向 Human / 餐饮 / Agent 的统一模型采购与分发入口</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    OpenAI-compatible，适合网站、Agent、餐饮运营系统和内部工具直接接入。
+                  </Typography>
                 </Stack>
-                <Typography variant="body2" color="text.secondary">
-                  P0 保证真实调用、额度扣减和日志可查；P1 继续补齐客户套餐、毛利账本与餐饮场景接入文档。
-                </Typography>
+                <Box
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 1.5,
+                    bgcolor: alpha(theme.palette.primary.main, 0.06),
+                    border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`
+                  }}
+                >
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between">
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="caption" color="text.secondary">
+                        Base URL
+                      </Typography>
+                      <Typography
+                        variant="subtitle1"
+                        sx={{
+                          mt: 0.25,
+                          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                          wordBreak: 'break-all'
+                        }}
+                      >
+                        {apiBaseUrl}
+                      </Typography>
+                    </Box>
+                    <Button size="small" variant="outlined" startIcon={<IconCopy size={16} />} onClick={() => copy(apiBaseUrl, ' Base URL')}>
+                      复制
+                    </Button>
+                  </Stack>
+                </Box>
+                <Box
+                  component="pre"
+                  sx={{
+                    m: 0,
+                    p: 1.5,
+                    borderRadius: 1.5,
+                    bgcolor: '#0f172a',
+                    color: '#dbeafe',
+                    overflowX: 'auto',
+                    fontSize: 12,
+                    lineHeight: 1.75,
+                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+                  }}
+                >
+                  {curlExample}
+                </Box>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                  <Button component={RouterLink} to="/panel/token" variant="contained" startIcon={<IconKey size={18} />}>
+                    获取 API Key
+                  </Button>
+                  <Button variant="outlined" startIcon={<IconCopy size={16} />} onClick={() => copy(curlExample, ' 调用示例')}>
+                    复制示例
+                  </Button>
+                </Stack>
               </Stack>
-            </Grid>
-            <Grid item xs={12} md={5}>
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap justifyContent={{ xs: 'flex-start', md: 'flex-end' }}>
-                {modelCapabilities.map((item) => (
-                  <Chip key={item} label={item} sx={{ bgcolor: alpha(theme.palette.primary.main, 0.08), color: 'primary.dark' }} />
-                ))}
-              </Stack>
-            </Grid>
+            </MainCard>
           </Grid>
-        </MainCard>
+          <Grid item xs={12} lg={5}>
+            <MainCard title="当前可用模型" contentSX={{ p: 2.5 }} sx={{ borderRadius: 2, height: '100%' }}>
+              <Stack spacing={2}>
+                <Typography variant="body2" color="text.secondary">
+                  这里展示当前账户可调用的模型能力。模型权限来自 API Key 与用户分组配置，适合交付前给客户做快速确认。
+                </Typography>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {modelCapabilities.map((item) => (
+                    <Chip key={item} label={item} sx={{ bgcolor: alpha(theme.palette.primary.main, 0.08), color: 'primary.dark' }} />
+                  ))}
+                </Stack>
+                {availableModels.length > modelCapabilities.length && (
+                  <Typography variant="caption" color="text.secondary">
+                    还有 {availableModels.length - modelCapabilities.length} 个模型可用，可在令牌配置中按场景限制模型范围。
+                  </Typography>
+                )}
+                <Divider />
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {['文本生成', '视觉理解', 'Agent 调用', '统一账单'].map((item) => (
+                    <Chip key={item} variant="outlined" label={item} />
+                  ))}
+                </Stack>
+              </Stack>
+            </MainCard>
+          </Grid>
+        </Grid>
       </Grid>
     </Grid>
   );
