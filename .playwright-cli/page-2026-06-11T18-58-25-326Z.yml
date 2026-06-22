@@ -1,0 +1,159 @@
+- generic [ref=e81]:
+  - banner [ref=e82]:
+    - generic [ref=e83]:
+      - generic [ref=e84]:
+        - link "D1 Hub" [ref=e86] [cursor=pointer]:
+          - /url: /
+          - img "D1 Hub" [ref=e87]
+        - button [ref=e88] [cursor=pointer]:
+          - img [ref=e90]
+      - button [ref=e92] [cursor=pointer]:
+        - img [ref=e94]
+      - button [ref=e97] [cursor=pointer]:
+        - img [ref=e99]
+        - img [ref=e101]
+  - navigation "mailbox folders" [ref=e104]:
+    - generic [ref=e107]:
+      - list [ref=e108]:
+        - button "控制台" [ref=e109] [cursor=pointer]:
+          - img [ref=e111]
+          - heading "控制台" [level=5] [ref=e116]
+        - button "渠道" [ref=e117] [cursor=pointer]:
+          - img [ref=e119]
+          - paragraph [ref=e125]: 渠道
+        - button "API Key" [ref=e126] [cursor=pointer]:
+          - img [ref=e128]
+          - paragraph [ref=e131]: API Key
+        - button "账单" [ref=e132] [cursor=pointer]:
+          - img [ref=e134]
+          - paragraph [ref=e137]: 账单
+        - button "兑换码" [ref=e138] [cursor=pointer]:
+          - img [ref=e140]
+          - paragraph [ref=e144]: 兑换码
+        - button "充值" [ref=e145] [cursor=pointer]:
+          - img [ref=e147]
+          - paragraph [ref=e152]: 充值
+        - button "用户" [ref=e153] [cursor=pointer]:
+          - img [ref=e155]
+          - paragraph [ref=e159]: 用户
+        - button "账户" [ref=e160] [cursor=pointer]:
+          - img [ref=e162]
+          - paragraph [ref=e170]: 账户
+        - button "设置" [ref=e171] [cursor=pointer]:
+          - img [ref=e173]
+          - paragraph [ref=e178]: 设置
+      - separator [ref=e179]
+  - main [ref=e181]:
+    - paragraph
+    - generic [ref=e183]:
+      - generic [ref=e187]:
+        - generic [ref=e189]:
+          - generic [ref=e190]:
+            - generic [ref=e191]:
+              - img [ref=e192]
+              - generic [ref=e197]: AI Access Network
+            - paragraph [ref=e198]: Dayone Hub
+          - heading "D1Hub AI 多能力聚合网络" [level=2] [ref=e199]
+          - paragraph [ref=e200]: 一个 API Key 调用多家主流模型，统一额度、统一账单、统一管理，为人、团队和 Agent 提供稳定的 AI Token 入口。
+          - generic [ref=e201]:
+            - link "管理 API Key" [ref=e202] [cursor=pointer]:
+              - /url: /panel/token
+              - img [ref=e204]
+              - text: 管理 API Key
+            - link "查看调用账单" [ref=e206] [cursor=pointer]:
+              - /url: /panel/log
+              - text: 查看调用账单
+              - img [ref=e208]
+        - generic [ref=e213]:
+          - generic [ref=e214]:
+            - generic [ref=e215]:
+              - paragraph [ref=e216]: 当前余额
+              - heading "$1000000000.00" [level=2] [ref=e217]
+            - img [ref=e218]
+          - generic [ref=e221]:
+            - generic [ref=e222]:
+              - generic [ref=e223]: 已使用额度
+              - generic [ref=e224]: 0%
+            - progressbar [ref=e225]
+          - separator [ref=e227]
+          - generic [ref=e228]:
+            - generic [ref=e229]:
+              - text: 累计使用
+              - heading "$0.00" [level=4] [ref=e230]
+            - generic [ref=e231]:
+              - text: 累计调用
+              - heading "0" [level=4] [ref=e232]
+      - generic [ref=e236]:
+        - generic [ref=e237]:
+          - img [ref=e239]
+          - generic [ref=e241]: 今日
+        - generic [ref=e242]:
+          - paragraph [ref=e243]: 今日请求
+          - heading "0" [level=2] [ref=e244]
+          - text: OpenAI-compatible 调用
+      - generic [ref=e248]:
+        - generic [ref=e249]:
+          - img [ref=e251]
+          - generic [ref=e254]: 今日
+        - generic [ref=e255]:
+          - paragraph [ref=e256]: 今日消耗
+          - heading "$0" [level=2] [ref=e257]
+          - text: 统一额度计费
+      - generic [ref=e261]:
+        - generic [ref=e262]:
+          - img [ref=e264]
+          - generic [ref=e268]: 今日
+        - generic [ref=e269]:
+          - paragraph [ref=e270]: 今日 Token
+          - heading "0" [level=2] [ref=e271]
+          - text: Prompt + Completion
+      - generic [ref=e273]:
+        - generic [ref=e277]:
+          - generic [ref=e280]:
+            - heading "近 7 日模型消耗" [level=3] [ref=e281]
+            - paragraph [ref=e282]: 按模型汇总额度消耗，帮助快速判断主要成本来源。
+          - heading "暂无数据" [level=3] [ref=e285]
+        - generic [ref=e287]:
+          - generic [ref=e290]: 快速入口
+          - separator [ref=e291]
+          - generic [ref=e293]:
+            - link "创建 API Key 给客户、应用或 Agent 分配访问密钥" [ref=e294] [cursor=pointer]:
+              - /url: /panel/token
+              - generic [ref=e295]:
+                - img [ref=e297]
+                - generic [ref=e299]:
+                  - heading "创建 API Key" [level=6] [ref=e300]
+                  - text: 给客户、应用或 Agent 分配访问密钥
+                - img [ref=e301]
+            - separator [ref=e304]
+            - link "查看账单 追踪模型、渠道、Token 和额度消耗" [ref=e305] [cursor=pointer]:
+              - /url: /panel/log
+              - generic [ref=e306]:
+                - img [ref=e308]
+                - generic [ref=e311]:
+                  - heading "查看账单" [level=6] [ref=e312]
+                  - text: 追踪模型、渠道、Token 和额度消耗
+                - img [ref=e313]
+            - separator [ref=e316]
+            - link "账户充值 补充 D1Hub 调用额度" [ref=e317] [cursor=pointer]:
+              - /url: /panel/topup
+              - generic [ref=e318]:
+                - img [ref=e320]
+                - generic [ref=e323]:
+                  - heading "账户充值" [level=6] [ref=e324]
+                  - text: 补充 D1Hub 调用额度
+                - img [ref=e325]
+      - generic [ref=e329]:
+        - generic [ref=e332]: D1Hub 能力入口
+        - separator [ref=e333]
+        - generic [ref=e335]:
+          - generic [ref=e337]:
+            - generic [ref=e338]:
+              - img [ref=e339]
+              - heading "面向 Human / 餐饮 / Agent 的统一模型采购与分发入口" [level=4] [ref=e343]
+            - paragraph [ref=e344]: P0 保证真实调用、额度扣减和日志可查；P1 继续补齐客户套餐、毛利账本与餐饮场景接入文档。
+          - generic [ref=e346]:
+            - generic [ref=e348]: Chat Completions
+            - generic [ref=e350]: DeepSeek
+            - generic [ref=e352]: Agent Ready
+            - generic [ref=e354]: OpenAI API

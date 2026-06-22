@@ -1,0 +1,103 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e6]:
+        - link "D1 Hub" [ref=e9] [cursor=pointer]:
+          - /url: /
+          - img "D1 Hub" [ref=e10]
+        - generic [ref=e11]:
+          - button [ref=e13] [cursor=pointer]:
+            - img [ref=e15]
+          - button [ref=e18] [cursor=pointer]:
+            - img [ref=e19]
+    - generic [ref=e23]:
+      - generic [ref=e24]:
+        - generic [ref=e25]:
+          - generic [ref=e27]: AI Token Energy Hub
+          - heading "D1Hub" [level=1] [ref=e28]
+          - heading "DayOne 生态的 AI 能源入口，为人、团队和 Agent 提供统一模型接入、额度管理和用量账本。" [level=3] [ref=e29]
+          - generic [ref=e30]:
+            - link "登录 / 注册" [ref=e31] [cursor=pointer]:
+              - /url: /login
+              - text: 登录 / 注册
+              - img [ref=e33]
+            - link "返回首页" [ref=e36] [cursor=pointer]:
+              - /url: /
+              - text: 返回首页
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - img [ref=e42]
+            - generic [ref=e45]:
+              - heading "一个入口，多种能力" [level=3] [ref=e46]
+              - paragraph [ref=e47]: One API compatible · Dayone Hub
+          - separator [ref=e48]
+          - generic [ref=e49]:
+            - generic [ref=e52]: OpenAI-compatible API
+            - generic [ref=e55]: 多模型渠道聚合
+            - generic [ref=e58]: 统一 API Key
+            - generic [ref=e61]: 额度与用量账本
+            - generic [ref=e64]: 业务线能源层预留
+            - generic [ref=e67]: Agent 结算方向
+      - generic [ref=e68]:
+        - generic [ref=e69]:
+          - heading "DayOne Ecosystem" [level=2] [ref=e70]
+          - paragraph [ref=e71]: D1Hub 先服务真实客户和业务场景，再逐步连接 D1Sports、D1Alpha、C-World 与未来 D1DAO。
+        - generic [ref=e72]:
+          - generic [ref=e76]:
+            - img [ref=e78]
+            - heading "DayOneAI" [level=4] [ref=e83]
+            - paragraph [ref=e84]: DayOne 生态门户与品牌入口
+            - link "查看入口" [ref=e85] [cursor=pointer]:
+              - /url: https://dayoneai.net
+              - text: 查看入口
+              - img [ref=e86]
+          - generic [ref=e93]:
+            - img [ref=e95]
+            - heading "D1Sports" [level=4] [ref=e98]
+            - paragraph [ref=e99]: AI 运动教练与视频分析场景
+            - link "查看入口" [ref=e100] [cursor=pointer]:
+              - /url: https://github.com/DK0101-A/D1Sports
+              - text: 查看入口
+              - img [ref=e101]
+          - generic [ref=e108]:
+            - img [ref=e110]
+            - heading "D1Alpha" [level=4] [ref=e112]
+            - paragraph [ref=e113]: 量化策略与第二行业验证方向
+            - link "查看入口" [ref=e114] [cursor=pointer]:
+              - /url: https://github.com/DK0101-A/D1Alpha
+              - text: 查看入口
+              - img [ref=e115]
+          - generic [ref=e122]:
+            - img [ref=e124]
+            - heading "C-World Core" [level=4] [ref=e127]
+            - paragraph [ref=e128]: Agent 身份、任务、钱包与交易协议
+            - link "查看入口" [ref=e129] [cursor=pointer]:
+              - /url: https://github.com/DK0101-A/C-World-Core
+              - text: 查看入口
+              - img [ref=e130]
+          - generic [ref=e137]:
+            - img [ref=e139]
+            - heading "D1DAO Genesis" [level=4] [ref=e146]
+            - paragraph [ref=e147]: DayOne 未来组织与贡献证明方向
+            - link "查看入口" [ref=e148] [cursor=pointer]:
+              - /url: https://github.com/DK0101-A/D1Sports/blob/main/docs/d1-dao-genesis.md
+              - text: 查看入口
+              - img [ref=e149]
+          - generic [ref=e156]:
+            - img [ref=e158]
+            - heading "Knowledge Base" [level=4] [ref=e161]
+            - paragraph [ref=e162]: 长期记忆、Runbook 与跨 Agent 协作层
+            - link "查看入口" [ref=e163] [cursor=pointer]:
+              - /url: https://github.com/DK0101-A/DJKnowledgeBase
+              - text: 查看入口
+              - img [ref=e164]
+      - generic [ref=e170]:
+        - heading "当前优先级" [level=3] [ref=e171]
+        - paragraph [ref=e172]: D1Hub 当前重点是 To Human 商业 MVP：让客户能注册、获取 API Key、调用模型、查看用量，并逐步补齐价格、文档和毛利账本。 C-World 与 D1DAO 会作为长期方向接入，但不会早于真实业务和真实账本。
+    - paragraph [ref=e176]: D1 Hub · AI Access Network
+  - alert [ref=e180]:
+    - generic [ref=e181]:
+      - img [ref=e182]
+      - text: 错误：无法正常连接至服务器！
+    - button [ref=e185] [cursor=pointer]:
+      - img [ref=e186]

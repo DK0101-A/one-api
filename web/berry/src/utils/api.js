@@ -14,7 +14,7 @@ API.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('user');
       store.dispatch({ type: LOGIN, payload: null });
-      window.location.href = config.basename + 'login';
+      // 401 handled by PrivateRoute
     }
 
     if (error.response?.data?.message) {

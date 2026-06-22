@@ -3,15 +3,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/User';
 
 import { Button, Container, Dropdown, Icon, Menu, Segment } from 'semantic-ui-react';
-import { API, getLogo, getSystemName, isAdmin, isMobile, showSuccess } from '../helpers';
+import { API, getLogo, isAdmin, isMobile, showSuccess } from '../helpers';
 import '../index.css';
 
 // Header Buttons
 let headerButtons = [
   {
-    name: '首页',
+    name: '控制台',
     to: '/',
     icon: 'home'
+  },
+  {
+    name: '模型',
+    to: '/pricing',
+    icon: 'cube'
   },
   {
     name: '渠道',
@@ -20,7 +25,7 @@ let headerButtons = [
     admin: true
   },
   {
-    name: '令牌',
+    name: 'API Key',
     to: '/token',
     icon: 'key'
   },
@@ -42,14 +47,25 @@ let headerButtons = [
     admin: true
   },
   {
-    name: '日志',
+    name: '账单',
     to: '/log',
     icon: 'book'
+  },
+  {
+    name: '文档',
+    to: '/docs',
+    icon: 'code'
   },
   {
     name: '设置',
     to: '/setting',
     icon: 'setting'
+  },
+  {
+    name: '转记',
+    to: '/easytrans/',
+    icon: 'pencil alternate',
+    external: true
   },
   {
     name: '关于',
@@ -71,8 +87,8 @@ const Header = () => {
   let navigate = useNavigate();
 
   const [showSidebar, setShowSidebar] = useState(false);
-  const systemName = getSystemName();
   const logo = getLogo();
+  const logoStyle = { width: '132px', height: '42px', objectFit: 'contain' };
 
   async function logout() {
     setShowSidebar(false);
@@ -94,16 +110,29 @@ const Header = () => {
         return (
           <Menu.Item
             onClick={() => {
-              navigate(button.to);
-              setShowSidebar(false);
+              if (button.external) {
+                window.open(button.to, '_blank');
+                setShowSidebar(false);
+              } else {
+                navigate(button.to);
+                setShowSidebar(false);
+              }
             }}
+            key={button.name}
           >
             {button.name}
           </Menu.Item>
         );
       }
       return (
-        <Menu.Item key={button.name} as={Link} to={button.to}>
+        <Menu.Item
+          key={button.name}
+          as={button.external ? 'a' : Link}
+          to={button.to}
+          href={button.external ? button.to : undefined}
+          target={button.external ? '_blank' : undefined}
+          rel={button.external ? 'noopener noreferrer' : undefined}
+        >
           <Icon name={button.icon} />
           {button.name}
         </Menu.Item>
@@ -133,11 +162,8 @@ const Header = () => {
               <img
                 src={logo}
                 alt='logo'
-                style={{ marginRight: '0.75em' }}
+                style={logoStyle}
               />
-              <div style={{ fontSize: '20px' }}>
-                <b>{systemName}</b>
-              </div>
             </Menu.Item>
             <Menu.Menu position='right'>
               <Menu.Item onClick={toggleSidebar}>
@@ -188,10 +214,7 @@ const Header = () => {
       <Menu borderless style={{ borderTop: 'none' }}>
         <Container>
           <Menu.Item as={Link} to='/' className={'hide-on-mobile'}>
-            <img src={logo} alt='logo' style={{ marginRight: '0.75em' }} />
-            <div style={{ fontSize: '20px' }}>
-              <b>{systemName}</b>
-            </div>
+            <img src={logo} alt='logo' style={logoStyle} />
           </Menu.Item>
           {renderButtons(false)}
           <Menu.Menu position='right'>

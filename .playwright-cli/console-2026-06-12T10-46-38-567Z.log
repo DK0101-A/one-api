@@ -1,0 +1,5 @@
+[   25021ms] [ERROR] Failed to load resource: net::ERR_EMPTY_RESPONSE @ http://49.233.15.51/favicon.ico:0
+[   25079ms] [ERROR] Failed to load resource: net::ERR_EMPTY_RESPONSE @ http://49.233.15.51/api/status:0
+[   25101ms] TypeError: Cannot read properties of undefined (reading 'data')
+    at http://49.233.15.51/static/js/main.a14fc2af.js:128:448477
+[   29040ms] [ERROR] Failed to load resource: net::ERR_EMPTY_RESPONSE @ http://49.233.15.51/static/media/roboto-regular.cfba0239aa54fa9645fe.woff2:0

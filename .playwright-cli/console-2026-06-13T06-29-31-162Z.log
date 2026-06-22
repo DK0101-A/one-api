@@ -1,0 +1,3 @@
+[     567ms] TypeError: Cannot read properties of undefined (reading 'message')
+    at u (http://localhost:4190/static/js/main.de6dcce1.js:2:14614)
+    at http://localhost:4190/static/js/647.57e20e7e.chunk.js:1:2345

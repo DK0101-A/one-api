@@ -35,11 +35,8 @@ const About = () => {
         aboutLoaded && about === '' ? <>
           <Segment>
             <Header as='h3'>关于</Header>
-            <p>可在设置页面设置关于内容，支持 HTML & Markdown</p>
-            项目仓库地址：
-            <a href='https://github.com/songquanpeng/one-api'>
-              https://github.com/songquanpeng/one-api
-            </a>
+            <p>D1Hub 是 D1 系统的 AI Token 能源站，提供统一模型调用、额度管理、用量账单和后续成本毛利核算能力。</p>
+            <p>当前阶段基于 One API 开源底座二次开发，优先复用稳定的 API 网关、用户、Key、渠道和日志能力。</p>
           </Segment>
         </> : <>
           {

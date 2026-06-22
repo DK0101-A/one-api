@@ -6,52 +6,134 @@ import { API, getLogo, showError, showSuccess, showWarning } from '../helpers';
 import { onGitHubOAuthClicked, onLarkOAuthClicked } from './utils';
 import larkIcon from '../images/lark.svg';
 
+function useCountdown() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (count <= 0) return;
+    const t = setInterval(() => setCount(c => c - 1), 1000);
+    return () => clearInterval(t);
+  }, [count]);
+  return [count, () => setCount(60)];
+}
+
 const LoginForm = () => {
   const [inputs, setInputs] = useState({
-    username: '',
-    password: '',
-    wechat_verification_code: ''
+    username: '', password: '', phone: '', sms_code: '',
   });
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [submitted, setSubmitted] = useState(false);
-  const { username, password } = inputs;
+  const { username, password, phone, sms_code } = inputs;
   const [userState, userDispatch] = useContext(UserContext);
   let navigate = useNavigate();
   const [status, setStatus] = useState({});
   const logo = getLogo();
 
+  // D1Hub auth
+  const [d1hubUp, setD1hubUp] = useState(false);
+  const [smsCountdown, startSmsCountdown] = useCountdown();
+
+  // Captcha
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [captchaQuestion, setCaptchaQuestion] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaInput, setCaptchaInput] = useState('');
+
   useEffect(() => {
-    if (searchParams.get('expired')) {
-      showError('未登录或登录已过期，请重新登录！');
-    }
-    let status = localStorage.getItem('status');
-    if (status) {
-      status = JSON.parse(status);
-      setStatus(status);
-    }
+    if (searchParams.get('expired')) showError('未登录或登录已过期，请重新登录！');
+    const wxCode = searchParams.get('code');
+    if (wxCode) handleWeChatCallback(wxCode);
+    let s = localStorage.getItem('status');
+    if (s) { s = JSON.parse(s); setStatus(s); }
+    fetch('/d1hub/auth/captcha')
+      .then(r => r.ok)
+      .then(ok => { if (ok) setD1hubUp(true); })
+      .catch(() => {});
   }, []);
 
-  const [showWeChatLoginModal, setShowWeChatLoginModal] = useState(false);
-
-  const onWeChatLoginClicked = () => {
-    setShowWeChatLoginModal(true);
+  const handleWeChatCallback = async (code) => {
+    try {
+      const r = await fetch('/d1hub/auth/wechat-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ code }).toString(),
+      });
+      const d = await r.json();
+      if (r.ok && d.token) {
+        localStorage.setItem('d1hub_token', d.token);
+        localStorage.setItem('d1hub_user', JSON.stringify(d));
+        userDispatch({ type: 'login', payload: { username: d.username, role: d.role } });
+        localStorage.setItem('user', JSON.stringify({ username: d.username, role: d.role }));
+        navigate('/token');
+        showSuccess('微信登录成功！');
+      } else showError(d.detail || '微信登录失败');
+    } catch (e) { showError('微信登录请求失败'); }
   };
 
-  const onSubmitWeChatVerificationCode = async () => {
-    const res = await API.get(
-      `/api/oauth/wechat?code=${inputs.wechat_verification_code}`
-    );
-    const { success, message, data } = res.data;
-    if (success) {
-      userDispatch({ type: 'login', payload: data });
-      localStorage.setItem('user', JSON.stringify(data));
-        try { const r = await fetch('/d1hub/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ username, password }).toString() }); if (r.ok) { const d = await r.json(); localStorage.setItem('d1hub_token', d.token); } } catch (e) {}
-      navigate('/');
-      showSuccess('登录成功！');
-      setShowWeChatLoginModal(false);
+  const onWeChatLoginClicked = () => {
+    const appid = status.D1_WECHAT_APPID || '';
+    if (appid) {
+      const redirectUri = encodeURIComponent(window.location.origin + '/login');
+      window.location.href = `https://open.weixin.qq.com/connect/oauth2/authorize?appid=${appid}&redirect_uri=${redirectUri}&response_type=code&scope=snsapi_userinfo#wechat_redirect`;
     } else {
-      showError(message);
+      showError('微信公众号尚未配置 (D1_WECHAT_APPID)');
     }
+  };
+
+  const loadCaptcha = async () => {
+    try {
+      const r = await fetch('/d1hub/auth/captcha');
+      const d = await r.json();
+      setCaptchaQuestion(d.question || '');
+      setCaptchaToken(d.token || '');
+      setCaptchaInput('');
+      setShowCaptcha(true);
+    } catch (e) { showError('验证码加载失败'); }
+  };
+
+  const sendSmsCode = async () => {
+    if (!phone) { showError('请输入手机号'); return; }
+    await loadCaptcha();
+  };
+
+  const doSendSms = async () => {
+    try {
+      const r = await fetch('/d1hub/auth/sms-send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          phone,
+          captcha_token: captchaToken,
+          captcha_answer: captchaInput,
+        }).toString(),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        showSuccess('验证码已发送');
+        startSmsCountdown();
+        setShowCaptcha(false);
+      } else showError(d.detail || '发送失败');
+    } catch (e) { showError('短信发送失败'); }
+    setShowCaptcha(false);
+  };
+
+  const onSmsLogin = async () => {
+    if (!phone || !sms_code) { showError('请输入手机号和验证码'); return; }
+    try {
+      const r = await fetch('/d1hub/auth/sms-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ phone, code: sms_code }).toString(),
+      });
+      const d = await r.json();
+      if (r.ok && d.token) {
+        localStorage.setItem('d1hub_token', d.token);
+        localStorage.setItem('d1hub_user', JSON.stringify(d));
+        userDispatch({ type: 'login', payload: { username: d.username, role: d.role } });
+        localStorage.setItem('user', JSON.stringify({ username: d.username, role: d.role }));
+        navigate('/token');
+        showSuccess('短信登录成功！');
+      } else showError(d.detail || '短信登录失败');
+    } catch (e) { showError('短信登录请求失败'); }
   };
 
   function handleChange(e) {
@@ -62,26 +144,25 @@ const LoginForm = () => {
   async function handleSubmit(e) {
     setSubmitted(true);
     if (username && password) {
-      const res = await API.post(`/api/user/login`, {
-        username,
-        password
-      });
+      const res = await API.post(`/api/user/login`, { username, password });
       const { success, message, data } = res.data;
       if (success) {
+        try {
+          const r = await fetch('/d1hub/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ username, password }).toString(),
+          });
+          if (r.ok) { const d = await r.json(); localStorage.setItem('d1hub_token', d.token); }
+        } catch (e) {}
         userDispatch({ type: 'login', payload: data });
         localStorage.setItem('user', JSON.stringify(data));
-        try { const r = await fetch('/d1hub/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ username, password }).toString() }); if (r.ok) { const d = await r.json(); localStorage.setItem('d1hub_token', d.token); } } catch (e) {}
         if (username === 'root' && password === '123456') {
-          navigate('/user/edit');
-          showSuccess('登录成功！');
-          showWarning('请立刻修改默认密码！');
+          navigate('/user/edit'); showSuccess('登录成功！'); showWarning('请立刻修改默认密码！');
         } else {
-          navigate('/token');
-          showSuccess('登录成功！');
+          navigate('/token'); showSuccess('登录成功！');
         }
-      } else {
-        showError(message);
-      }
+      } else showError(message);
     }
   }
 
@@ -93,123 +174,70 @@ const LoginForm = () => {
         </Header>
         <Form size='large'>
           <Segment>
-            <Form.Input
-              fluid
-              icon='user'
-              iconPosition='left'
-              placeholder='用户名 / 邮箱地址'
-              name='username'
-              value={username}
-              onChange={handleChange}
-            />
-            <Form.Input
-              fluid
-              icon='lock'
-              iconPosition='left'
-              placeholder='密码'
-              name='password'
-              type='password'
-              value={password}
-              onChange={handleChange}
-            />
-            <Button color='green' fluid size='large' onClick={handleSubmit}>
-              登录
-            </Button>
+            <Form.Input fluid icon='user' iconPosition='left' placeholder='用户名 / 邮箱地址'
+              name='username' value={username} onChange={handleChange} />
+            <Form.Input fluid icon='lock' iconPosition='left' placeholder='密码'
+              name='password' type='password' value={password} onChange={handleChange} />
+            <Button color='green' fluid size='large' onClick={handleSubmit}>登录</Button>
           </Segment>
         </Form>
+
+        <Divider horizontal>或 短信登录</Divider>
+        <Form size='large'>
+          <Segment>
+            <Form.Input fluid icon='phone' iconPosition='left' placeholder='手机号'
+              name='phone' value={phone} onChange={handleChange} />
+            <Form.Group>
+              <Form.Input fluid icon='lock' iconPosition='left' placeholder='验证码'
+                name='sms_code' value={sms_code} onChange={handleChange} width={10} />
+              <Button color='blue' onClick={sendSmsCode}
+                disabled={smsCountdown > 0 || !phone} style={{ height: '38px' }}>
+                {smsCountdown > 0 ? `${smsCountdown}s` : '获取验证码'}
+              </Button>
+            </Form.Group>
+            <Button color='blue' fluid size='large' onClick={onSmsLogin}>短信登录</Button>
+          </Segment>
+        </Form>
+
         <Message>
-          忘记密码？
-          <Link to='/reset' className='btn btn-link'>
-            点击重置
-          </Link>
-          ； 没有账户？
-          <Link to='/register' className='btn btn-link'>
-            点击注册
-          </Link>
+          忘记密码？<Link to='/reset' className='btn btn-link'>点击重置</Link>
+          ； 没有账户？<Link to='/register' className='btn btn-link'>点击注册</Link>
         </Message>
-        {status.github_oauth || status.wechat_login || status.lark_client_id ? (
+
+        {(status.github_oauth || d1hubUp || status.lark_client_id) ? (
           <>
-            <Divider horizontal>Or</Divider>
-            <div style={{ display: "flex", justifyContent: "center" }}>
+            <Divider horizontal>或 第三方登录</Divider>
+            <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
               {status.github_oauth ? (
-                <Button
-                  circular
-                  color='black'
-                  icon='github'
-                  onClick={() => onGitHubOAuthClicked(status.github_client_id)}
-                />
-              ) : (
-                <></>
-              )}
-              {status.wechat_login ? (
-                <Button
-                  circular
-                  color='green'
-                  icon='wechat'
-                  onClick={onWeChatLoginClicked}
-                />
-              ) : (
-                <></>
-              )}
+                <Button circular color='black' icon='github'
+                  onClick={() => onGitHubOAuthClicked(status.github_client_id)} />
+              ) : null}
+              {d1hubUp ? (
+                <Button circular color='green' icon='wechat' onClick={onWeChatLoginClicked} />
+              ) : null}
               {status.lark_client_id ? (
-                <div style={{
-                  background: "radial-gradient(circle, #FFFFFF, #FFFFFF, #00D6B9, #2F73FF, #0a3A9C)",
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "10em",
-                  display: "flex",
-                  cursor: "pointer"
-                }}
-                  onClick={() => onLarkOAuthClicked(status.lark_client_id)}
-                >
-                  <Image
-                    src={larkIcon}
-                    avatar
-                    style={{ width: "16px", height: "16px", cursor: "pointer", margin: "auto" }}
-                    onClick={() => onLarkOAuthClicked(status.lark_client_id)}
-                  />
+                <div style={{ background: "radial-gradient(circle, #FFFFFF, #FFFFFF, #00D6B9, #2F73FF, #0a3A9C)", width: "36px", height: "36px", borderRadius: "10em", display: "flex", cursor: "pointer" }}
+                  onClick={() => onLarkOAuthClicked(status.lark_client_id)}>
+                  <Image src={larkIcon} avatar style={{ width: "16px", height: "16px", cursor: "pointer", margin: "auto" }}
+                    onClick={() => onLarkOAuthClicked(status.lark_client_id)} />
                 </div>
-              ) : (
-                <></>
-              )}
+              ) : null}
             </div>
           </>
-        ) : (
-          <></>
-        )}
-        <Modal
-          onClose={() => setShowWeChatLoginModal(false)}
-          onOpen={() => setShowWeChatLoginModal(true)}
-          open={showWeChatLoginModal}
-          size={'mini'}
-        >
+        ) : null}
+
+        {/* Captcha modal */}
+        <Modal open={showCaptcha} onClose={() => setShowCaptcha(false)} size='tiny'>
+          <Modal.Header>图形验证码</Modal.Header>
           <Modal.Content>
-            <Modal.Description>
-              <Image src={status.wechat_qrcode} fluid />
-              <div style={{ textAlign: 'center' }}>
-                <p>
-                  微信扫码关注公众号，输入「验证码」获取验证码（三分钟内有效）
-                </p>
-              </div>
-              <Form size='large'>
-                <Form.Input
-                  fluid
-                  placeholder='验证码'
-                  name='wechat_verification_code'
-                  value={inputs.wechat_verification_code}
-                  onChange={handleChange}
-                />
-                <Button
-                  color=''
-                  fluid
-                  size='large'
-                  onClick={onSubmitWeChatVerificationCode}
-                >
-                  登录
-                </Button>
-              </Form>
-            </Modal.Description>
+            <div style={{ textAlign: "center", marginBottom: "12px", fontSize: "22px", fontWeight: "bold" }}>{captchaQuestion}</div>
+            <Form.Input fluid placeholder='输入验证码' value={captchaInput}
+              onChange={(e, { value }) => setCaptchaInput(value)} />
           </Modal.Content>
+          <Modal.Actions>
+            <Button onClick={() => setShowCaptcha(false)}>取消</Button>
+            <Button color='blue' onClick={doSendSms} disabled={!captchaInput}>确定</Button>
+          </Modal.Actions>
         </Modal>
       </Grid.Column>
     </Grid>

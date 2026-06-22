@@ -1,7 +1,7 @@
-import { Box, Typography, Button, Container, Stack } from '@mui/material';
+import { Box, Typography, Button, Container, Stack, Card, CardContent, Chip } from '@mui/material';
 import Grid from '@mui/material/Unstable_Grid2';
 import { Link as RouterLink } from 'react-router-dom';
-import { IconRocket } from '@tabler/icons-react';
+import { IconRocket, IconPencil } from '@tabler/icons-react';
 
 const compatibleEcosystem = ['OpenAI', 'DeepSeek', 'Qwen', 'One API'];
 
@@ -66,6 +66,65 @@ const BaseIndex = () => (
               </Stack>
             </Box>
           </Stack>
+        </Grid>
+
+        {/* 转记入口 */}
+        <Grid md={5} lg={4} offset={{ md: 0, lg: 2 }}>
+          <Card
+            component="a"
+            href="/easytrans/"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{
+              textDecoration: 'none',
+              bgcolor: 'rgba(255,255,255,0.06)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: 2,
+              transition: 'all 0.2s',
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.24)' }
+            }}
+          >
+            <CardContent sx={{ p: 3 }}>
+              <Stack spacing={2}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 1.5,
+                      display: 'grid',
+                      placeItems: 'center',
+                      bgcolor: 'rgba(0,212,255,0.2)',
+                      color: '#00d4ff'
+                    }}
+                  >
+                    <IconPencil size={22} stroke={1.8} />
+                  </Box>
+                  <Typography variant="h4" color="#fff">D1 转记</Typography>
+                  <Chip label="NEW" size="small" sx={{ bgcolor: 'rgba(0,212,255,0.2)', color: '#00d4ff', fontWeight: 700, fontSize: 11 }} />
+                </Box>
+                <Typography variant="body2" color="rgba(255,255,255,0.7)" sx={{ lineHeight: 1.7 }}>
+                  粘贴短视频链接，AI 自动生成逐字稿、结构化笔记和思维导图。支持抖音、B站、YouTube 等 14 个平台。
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                  {['抖音', 'B站', 'YouTube', '小红书'].map((p) => (
+                    <Chip
+                      key={p}
+                      label={p}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        color: 'rgba(255,255,255,0.6)',
+                        borderColor: 'rgba(255,255,255,0.16)',
+                        fontSize: 12
+                      }}
+                    />
+                  ))}
+                </Box>
+              </Stack>
+            </CardContent>
+          </Card>
         </Grid>
       </Grid>
     </Container>

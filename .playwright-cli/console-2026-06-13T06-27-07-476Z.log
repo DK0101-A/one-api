@@ -1,0 +1,6 @@
+[     835ms] TypeError: Cannot read properties of undefined (reading 'message')
+    at u (http://localhost:4190/static/js/main.d3cf6327.js:2:14614)
+    at http://localhost:4190/static/js/647.2d2797d3.chunk.js:1:2345
+[     844ms] TypeError: Cannot read properties of undefined (reading 'message')
+    at u (http://localhost:4190/static/js/main.d3cf6327.js:2:14614)
+    at http://localhost:4190/static/js/647.2d2797d3.chunk.js:1:2623

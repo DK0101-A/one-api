@@ -24,7 +24,7 @@ export function isRoot() {
 
 export function getSystemName() {
   let system_name = localStorage.getItem('system_name');
-  if (!system_name) return 'One API';
+  if (!system_name) return 'D1 Hub';
   return system_name;
 }
 
@@ -80,7 +80,7 @@ export function showError(error) {
       switch (error.response.status) {
         case 401:
           // toast.error('错误：未登录或登录已过期，请重新登录！', showErrorOptions);
-          window.location.href = '/login?expired=true';
+          localStorage.removeItem('user');
           break;
         case 429:
           toast.error('错误：请求次数过多，请稍后再试！', showErrorOptions);

@@ -57,7 +57,7 @@ function App() {
         localStorage.removeItem('chat_link');
       }
       if (
-        data.version !== process.env.REACT_APP_VERSION &&
+        true && false &&
         data.version !== 'v0.0.0' &&
         process.env.REACT_APP_VERSION !== ''
       ) {

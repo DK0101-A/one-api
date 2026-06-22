@@ -1,0 +1,84 @@
+- generic [ref=e81]:
+  - banner [ref=e82]:
+    - generic [ref=e83]:
+      - generic [ref=e84]:
+        - link "D1 Hub" [ref=e86] [cursor=pointer]:
+          - /url: /
+          - img "D1 Hub" [ref=e87]
+        - button [ref=e88] [cursor=pointer]:
+          - img [ref=e90]
+      - button [ref=e92] [cursor=pointer]:
+        - img [ref=e94]
+      - button [ref=e97] [cursor=pointer]:
+        - img [ref=e99]
+        - img [ref=e101]
+  - navigation "mailbox folders" [ref=e104]:
+    - generic [ref=e107]:
+      - list [ref=e108]:
+        - button "控制台" [ref=e186] [cursor=pointer]:
+          - img [ref=e188]
+          - paragraph [ref=e193]: 控制台
+        - button "渠道" [ref=e194] [cursor=pointer]:
+          - img [ref=e196]
+          - paragraph [ref=e202]: 渠道
+        - button "API Key" [ref=e203] [cursor=pointer]:
+          - img [ref=e205]
+          - heading "API Key" [level=5] [ref=e208]
+        - button "账单" [ref=e209] [cursor=pointer]:
+          - img [ref=e211]
+          - paragraph [ref=e214]: 账单
+        - button "兑换码" [ref=e215] [cursor=pointer]:
+          - img [ref=e217]
+          - paragraph [ref=e221]: 兑换码
+        - button "充值" [ref=e222] [cursor=pointer]:
+          - img [ref=e224]
+          - paragraph [ref=e229]: 充值
+        - button "用户" [ref=e230] [cursor=pointer]:
+          - img [ref=e232]
+          - paragraph [ref=e236]: 用户
+        - button "账户" [ref=e237] [cursor=pointer]:
+          - img [ref=e239]
+          - paragraph [ref=e247]: 账户
+        - button "设置" [ref=e248] [cursor=pointer]:
+          - img [ref=e250]
+          - paragraph [ref=e255]: 设置
+      - separator [ref=e179]
+  - main [ref=e181]:
+    - paragraph
+    - generic [ref=e256]:
+      - generic [ref=e257]:
+        - heading "令牌" [level=4] [ref=e258]
+        - button "新建令牌" [ref=e259] [cursor=pointer]:
+          - img [ref=e261]
+          - text: 新建令牌
+      - alert [ref=e263]:
+        - img [ref=e265]
+        - generic [ref=e267]: 将 OpenAI API 基础地址 https://api.openai.com 替换为 http://49.233.15.51，复制下面的密钥即可使用
+      - generic [ref=e268]:
+        - generic [ref=e271]:
+          - img [ref=e273]
+          - textbox "搜索令牌的名称..." [ref=e276]
+          - group
+        - group "outlined small primary button group" [ref=e279]:
+          - button "刷新" [ref=e280] [cursor=pointer]:
+            - img [ref=e282]
+            - text: 刷新
+        - progressbar [ref=e285]
+        - table [ref=e289]:
+          - rowgroup [ref=e290]:
+            - row "名称 状态 已用额度 剩余额度 创建时间 过期时间 操作" [ref=e291]:
+              - columnheader "名称" [ref=e292]
+              - columnheader "状态" [ref=e293]
+              - columnheader "已用额度" [ref=e294]
+              - columnheader "剩余额度" [ref=e295]
+              - columnheader "创建时间" [ref=e296]
+              - columnheader "过期时间" [ref=e297]
+              - columnheader "操作" [ref=e298]
+          - rowgroup
+        - generic [ref=e300]:
+          - paragraph [ref=e301]: 1–1 of 1
+          - generic [ref=e302]:
+            - button "Go to previous page" [disabled]:
+              - img
+            - button "Go to next page" [disabled]:
+              - img
