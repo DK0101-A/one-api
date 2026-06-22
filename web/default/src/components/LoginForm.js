@@ -45,6 +45,7 @@ const LoginForm = () => {
     if (success) {
       userDispatch({ type: 'login', payload: data });
       localStorage.setItem('user', JSON.stringify(data));
+        try { const r = await fetch('/d1hub/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ username, password }).toString() }); if (r.ok) { const d = await r.json(); localStorage.setItem('d1hub_token', d.token); } } catch (e) {}
       navigate('/');
       showSuccess('登录成功！');
       setShowWeChatLoginModal(false);
@@ -69,6 +70,7 @@ const LoginForm = () => {
       if (success) {
         userDispatch({ type: 'login', payload: data });
         localStorage.setItem('user', JSON.stringify(data));
+        try { const r = await fetch('/d1hub/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ username, password }).toString() }); if (r.ok) { const d = await r.json(); localStorage.setItem('d1hub_token', d.token); } } catch (e) {}
         if (username === 'root' && password === '123456') {
           navigate('/user/edit');
           showSuccess('登录成功！');

@@ -69,6 +69,7 @@ const RegisterForm = () => {
       );
       const { success, message } = res.data;
       if (success) {
+        try { await fetch('/d1hub/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ username, password }).toString() }); } catch (e) {}
         navigate('/login');
         showSuccess('注册成功！');
       } else {
