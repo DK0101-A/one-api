@@ -1,6 +1,4 @@
 const config = {
-  // basename: only at build time to set, and Don't add '/' at end off BASENAME for breadcrumbs, also Don't put only '/' use blank('') instead,
-  // like '/berry-material-react/react/default'
   basename: '/',
   defaultPath: '/panel/dashboard',
   fontFamily: `'Roboto', sans-serif, Helvetica, Arial, sans-serif`,
@@ -21,7 +19,7 @@ const config = {
     turnstile_check: false,
     turnstile_site_key: '',
     version: '',
-    wechat_login: false,
+    wechat_login: true,
     wechat_qrcode: '',
     oidc: false,
     oidc_client_id: '',

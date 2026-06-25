@@ -114,10 +114,16 @@ export async function onOidcClicked(auth_url, client_id, openInNewTab = false) {
 }
 
 export function isAdmin() {
-  let user = localStorage.getItem('user');
-  if (!user) return false;
-  user = JSON.parse(user);
-  return user.role >= 10;
+  // Check unified D1 auth first
+  let raw = localStorage.getItem('d1easytrans_auth');
+  if (!raw) raw = localStorage.getItem('user');
+  if (!raw) return false;
+  try {
+    const user = JSON.parse(raw);
+    return user.role >= 10;
+  } catch (_) {
+    return false;
+  }
 }
 
 export function timestamp2string(timestamp) {

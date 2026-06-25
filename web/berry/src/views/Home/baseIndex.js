@@ -11,17 +11,17 @@ const BaseIndex = () => (
       minHeight: 'calc(100vh - 136px)',
       background: 'linear-gradient(135deg, #0b1220 0%, #13233a 54%, #0f766e 130%)',
       color: 'white',
-      p: 4
+      p: { xs: 2, md: 4 }
     }}
   >
     <Container maxWidth="lg">
-      <Grid container columns={12} wrap="nowrap" alignItems="center" sx={{ minHeight: 'calc(100vh - 230px)' }}>
-        <Grid md={7} lg={6}>
-          <Stack spacing={3}>
-            <Typography variant="h1" sx={{ fontSize: { xs: '2.8rem', md: '4rem' }, color: '#fff', lineHeight: 1.2 }}>
+      <Grid container columns={12} alignItems="center" sx={{ minHeight: 'calc(100vh - 230px)' }}>
+        <Grid xs={12} md={7} lg={6}>
+          <Stack spacing={{ xs: 2, md: 3 }}>
+            <Typography variant="h1" sx={{ fontSize: { xs: '2rem', sm: '2.6rem', md: '4rem' }, color: '#fff', lineHeight: 1.2 }}>
               D1Hub
             </Typography>
-            <Typography variant="h4" sx={{ fontSize: '1.5rem', color: '#fff', lineHeight: 1.5 }}>
+            <Typography variant="h4" sx={{ fontSize: { xs: '1rem', sm: '1.25rem', md: '1.5rem' }, color: '#fff', lineHeight: 1.6 }}>
               AI 多能力聚合网络 <br />
               更多适应性场景，为你的 AI 时代保驾护航 <br />
               统一额度，统一账单，统一管理
@@ -35,10 +35,10 @@ const BaseIndex = () => (
             >
               了解 D1Hub
             </Button>
-            <Box sx={{ pt: 3 }}>
+            <Box sx={{ pt: { xs: 1, md: 3 } }}>
               <Typography
                 variant="caption"
-                sx={{ display: 'block', mb: 1.5, color: 'rgba(255,255,255,0.56)', letterSpacing: 0 }}
+                sx={{ display: 'block', mb: 1.5, color: 'rgba(255,255,255,0.56)', letterSpacing: 0, fontSize: { xs: '0.7rem', md: '0.75rem' } }}
               >
                 兼容模型与技术生态
               </Typography>
@@ -47,16 +47,16 @@ const BaseIndex = () => (
                   <Box
                     key={name}
                     sx={{
-                      minWidth: 104,
-                      height: 38,
-                      px: 2,
+                      minWidth: { xs: 80, md: 104 },
+                      height: { xs: 32, md: 38 },
+                      px: { xs: 1.5, md: 2 },
                       border: '1px solid rgba(255,255,255,0.16)',
                       borderRadius: 1,
                       display: 'grid',
                       placeItems: 'center',
                       bgcolor: 'rgba(255,255,255,0.06)',
                       color: 'rgba(255,255,255,0.82)',
-                      fontSize: 14,
+                      fontSize: { xs: 12, md: 14 },
                       fontWeight: 700
                     }}
                   >
@@ -69,7 +69,7 @@ const BaseIndex = () => (
         </Grid>
 
         {/* 转记入口 */}
-        <Grid md={5} lg={4} offset={{ md: 0, lg: 2 }}>
+        <Grid xs={12} md={5} lg={4} offset={{ md: 0, lg: 2 }} sx={{ mt: { xs: 3, md: 0 } }}>
           <Card
             component="a"
             href="/easytrans/"
@@ -85,7 +85,7 @@ const BaseIndex = () => (
               '&:hover': { bgcolor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.24)' }
             }}
           >
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack spacing={2}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Box
@@ -101,10 +101,10 @@ const BaseIndex = () => (
                   >
                     <IconPencil size={22} stroke={1.8} />
                   </Box>
-                  <Typography variant="h4" color="#fff">D1 转记</Typography>
+                  <Typography variant="h4" color="#fff" sx={{ fontSize: { xs: '1.2rem', md: '1.5rem' } }}>D1 转记</Typography>
                   <Chip label="NEW" size="small" sx={{ bgcolor: 'rgba(0,212,255,0.2)', color: '#00d4ff', fontWeight: 700, fontSize: 11 }} />
                 </Box>
-                <Typography variant="body2" color="rgba(255,255,255,0.7)" sx={{ lineHeight: 1.7 }}>
+                <Typography variant="body2" color="rgba(255,255,255,0.7)" sx={{ lineHeight: 1.7, fontSize: { xs: '0.85rem', md: '0.875rem' } }}>
                   粘贴短视频链接，AI 自动生成逐字稿、结构化笔记和思维导图。支持抖音、B站、YouTube 等 14 个平台。
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>

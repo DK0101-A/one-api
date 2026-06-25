@@ -1,80 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { showError, showNotice } from 'utils/common';
-import { API } from 'utils/api';
-import { marked } from 'marked';
+import React from 'react';
 import BaseIndex from './baseIndex';
-import { Box, Container } from '@mui/material';
 
-const Home = () => {
-  const [homePageContentLoaded, setHomePageContentLoaded] = useState(false);
-  const [homePageContent, setHomePageContent] = useState('');
-  const displayNotice = async () => {
-    try {
-      const res = await API.get('/api/notice');
-      const { success, message, data } = res.data;
-      if (success) {
-        let oldNotice = localStorage.getItem('notice');
-        if (data !== oldNotice && data !== '') {
-          const htmlNotice = marked(data);
-          showNotice(htmlNotice, true);
-          localStorage.setItem('notice', data);
-        }
-      } else {
-        showError(message);
-      }
-    } catch (error) {
-      // Keep the default landing page usable when previewed without the API server.
-    }
-  };
-
-  const displayHomePageContent = async () => {
-    setHomePageContent(localStorage.getItem('home_page_content') || '');
-    try {
-      const res = await API.get('/api/home_page_content');
-      const { success, message, data } = res.data;
-      if (success) {
-        let content = data;
-        if (!data.startsWith('https://')) {
-          content = marked.parse(data);
-        }
-        setHomePageContent(content);
-        localStorage.setItem('home_page_content', content);
-      } else {
-        showError(message);
-        setHomePageContent('加载首页内容失败...');
-      }
-    } catch (error) {
-      setHomePageContent('');
-    }
-    setHomePageContentLoaded(true);
-  };
-
-  useEffect(() => {
-    displayNotice().then();
-    displayHomePageContent().then();
-  }, []);
-
-  return (
-    <>
-      {homePageContentLoaded && homePageContent === '' ? (
-        <BaseIndex />
-      ) : (
-        <>
-          <Box>
-            {homePageContent.startsWith('https://') ? (
-              <iframe title="home_page_content" src={homePageContent} style={{ width: '100%', height: '100vh', border: 'none' }} />
-            ) : (
-              <>
-                <Container>
-                  <div style={{ fontSize: 'larger' }} dangerouslySetInnerHTML={{ __html: homePageContent }}></div>
-                </Container>
-              </>
-            )}
-          </Box>
-        </>
-      )}
-    </>
-  );
-};
+// D1Hub 公共首页 — 始终显示 berry 营销落地页。
+// 已登录用户通过顶部导航栏的「控制台」按钮进入面板，首页本身不再拉取后端 home_page_content。
+const Home = () => <BaseIndex />;
 
 export default Home;
