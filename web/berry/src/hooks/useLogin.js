@@ -24,8 +24,9 @@ const useLogin = () => {
   const handleAuthSuccess = (user) => {
     const authData = {
       token: user.access_token || user.token,
+      oneapi_token: user.oneapi_token || user.access_token || user.token,
       username: user.username,
-      id: user.id,
+      id: user.user_id || user.id,
       role: user.role,
       quota: user.quota,
       d1_id: user.d1_id
