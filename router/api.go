@@ -104,6 +104,10 @@ func SetApiRouter(router *gin.Engine) {
 			redemptionRoute.PUT("/", controller.UpdateRedemption)
 			redemptionRoute.DELETE("/:id", controller.DeleteRedemption)
 		}
+		ledgerRoute := apiRouter.Group("/business-ledger")
+		ledgerRoute.Use(middleware.AdminAuth())
+		ledgerRoute.GET("/entries", controller.GetBusinessLedgerEntries)
+		ledgerRoute.GET("/summary", controller.GetBusinessLedgerSummary)
 		logRoute := apiRouter.Group("/log")
 		logRoute.GET("/", middleware.AdminAuth(), controller.GetAllLogs)
 		logRoute.DELETE("/", middleware.AdminAuth(), controller.DeleteHistoryLogs)

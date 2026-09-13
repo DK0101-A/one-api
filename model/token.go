@@ -9,6 +9,8 @@ import (
 	"github.com/songquanpeng/one-api/common/logger"
 	"github.com/songquanpeng/one-api/common/message"
 	"gorm.io/gorm"
+	"strings"
+	"time"
 )
 
 const (
@@ -262,25 +264,62 @@ func PreConsumeTokenQuota(tokenId int, quota int64) (err error) {
 	return err
 }
 
-func PostConsumeTokenQuota(tokenId int, quota int64) (err error) {
-	token, err := GetTokenById(tokenId)
-	if err != nil {
-		return err
+// PostConsumeTokenQuota settles a signed delta atomically. Settlement deliberately
+// bypasses the batch queues: enqueueing the user and token independently cannot
+// report persistence errors or roll back a partial write. Previously queued
+// pre-consumption remains additive and is applied once by the batch updater.
+func PostConsumeTokenQuota(tokenId int, quota int64) error {
+	if quota == 0 {
+		return nil
 	}
-	if quota > 0 {
-		err = DecreaseUserQuota(token.UserId, quota)
-	} else {
-		err = IncreaseUserQuota(token.UserId, -quota)
-	}
-	if !token.UnlimitedQuota {
-		if quota > 0 {
-			err = DecreaseTokenQuota(tokenId, quota)
-		} else {
-			err = IncreaseTokenQuota(tokenId, -quota)
-		}
-		if err != nil {
+	return settleQuotaWithRetry(func(tx *gorm.DB) error {
+		var token Token
+		if err := tx.First(&token, tokenId).Error; err != nil {
 			return err
 		}
+		result := tx.Model(&User{}).Where("id = ?", token.UserId).
+			Update("quota", gorm.Expr("quota - ?", quota))
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected != 1 {
+			return errors.New("settlement user not found")
+		}
+		if token.UnlimitedQuota {
+			return nil
+		}
+		result = tx.Model(&Token{}).Where("id = ?", tokenId).Updates(map[string]interface{}{
+			"remain_quota":  gorm.Expr("remain_quota - ?", quota),
+			"used_quota":    gorm.Expr("used_quota + ?", quota),
+			"accessed_time": helper.GetTimestamp(),
+		})
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected != 1 {
+			return errors.New("settlement token not found")
+		}
+		return nil
+	})
+}
+
+// SQLite deferred transactions can fail while upgrading a read lock to a write
+// lock. Retry the entire rolled-back transaction, never either balance update.
+func settleQuotaWithRetry(settle func(*gorm.DB) error) error {
+	const attempts = 8
+	var err error
+	for attempt := 0; attempt < attempts; attempt++ {
+		err = DB.Transaction(settle)
+		if err == nil || DB.Dialector.Name() != "sqlite" {
+			return err
+		}
+		message := err.Error()
+		if !strings.Contains(message, "database is locked") && !strings.Contains(message, "database table is locked") {
+			return err
+		}
+		if attempt+1 < attempts {
+			time.Sleep(time.Duration(1<<attempt) * 5 * time.Millisecond)
+		}
 	}
-	return nil
+	return err
 }

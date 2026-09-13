@@ -24,6 +24,7 @@ func PostConsumeQuota(ctx context.Context, tokenId int, quotaDelta int64, totalQ
 	err := model.PostConsumeTokenQuota(tokenId, quotaDelta)
 	if err != nil {
 		logger.SysError("error consuming token remain quota: " + err.Error())
+		return
 	}
 	err = model.CacheUpdateUserQuota(ctx, userId)
 	if err != nil {

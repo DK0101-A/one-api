@@ -1,0 +1,11 @@
+# Build only on Linux. RUNTIME_IMAGE must be the immutable image already serving production.
+ARG RUNTIME_IMAGE
+FROM golang:1.25.6-alpine AS build
+RUN apk add --no-cache g++
+WORKDIR /src
+COPY . .
+ENV CGO_ENABLED=1 GOOS=linux
+RUN go test -p 1 ./model ./controller ./router ./relay/billing ./relay/controller
+RUN go build -p 1 -trimpath -ldflags "-s -w -X github.com/songquanpeng/one-api/common.Version=v0.6.10-d1hub-ledger.20260913 -extldflags '-static'" -o /one-api
+FROM ${RUNTIME_IMAGE}
+COPY --from=build /one-api /one-api
