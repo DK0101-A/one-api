@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from 'utils/apiBaseUrl';
 import { useState, useEffect } from 'react';
 import { showError, showSuccess } from 'utils/common';
 
@@ -29,7 +30,7 @@ export default function Token() {
   const [openModal, setOpenModal] = useState(false);
   const [editTokenId, setEditTokenId] = useState(0);
   const siteInfo = useSelector((state) => state.siteInfo);
-  const apiBaseUrl = `${(siteInfo.server_address || window.location.origin).replace(/\/$/, '')}/v1`;
+  const apiBaseUrl = getApiBaseUrl(siteInfo.server_address);
 
   const loadTokens = async (startIdx) => {
     setSearching(true);

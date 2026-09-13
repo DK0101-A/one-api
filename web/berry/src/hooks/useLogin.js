@@ -58,10 +58,11 @@ const useLogin = () => {
   };
 
   // ── WeChat login ──
-  const wechatLogin = async (code, displayName) => {
+  const wechatLogin = async (code, displayName, state) => {
     try {
       const fd = new FormData();
       fd.set('code', code);
+      if (state) fd.set('state', state);
       fd.set('display_name', displayName || '');
       const res = await fetch('/d1hub/auth/wechat-login', { method: 'POST', body: fd });
       if (!res.ok) {

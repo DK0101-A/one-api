@@ -1,3 +1,4 @@
+import { API, clearAuth } from 'utils/api';
 import React, { useEffect, useCallback, createContext, useState } from 'react';
 import { LOGIN } from 'store/actions';
 import { useDispatch } from 'react-redux';
@@ -8,28 +9,21 @@ const UserProvider = ({ children }) => {
   const dispatch = useDispatch();
   const [isUserLoaded, setIsUserLoaded] = useState(false);
 
-  const loadUser = useCallback(() => {
-    // Try unified D1 auth first (d1easytrans_auth)
-    let raw = localStorage.getItem('d1easytrans_auth');
-    if (raw) {
-      try {
-        const data = JSON.parse(raw);
-        if (data.token) {
-          dispatch({ type: LOGIN, payload: data });
-          setIsUserLoaded(true);
-          return;
+  const loadUser = useCallback(async () => {
+    try {
+      if (localStorage.getItem('d1easytrans_auth') || localStorage.getItem('user')) {
+        const response = await API.get('/api/user/self', { disableErrorToast: true });
+        if (response.data?.success && response.data.data) {
+          dispatch({ type: LOGIN, payload: response.data.data });
+        } else {
+          clearAuth();
         }
-      } catch (_) {}
+      }
+    } catch (_) {
+      clearAuth();
+    } finally {
+      setIsUserLoaded(true);
     }
-    // Fallback to legacy user storage
-    raw = localStorage.getItem('user');
-    if (raw) {
-      try {
-        const data = JSON.parse(raw);
-        dispatch({ type: LOGIN, payload: data });
-      } catch (_) {}
-    }
-    setIsUserLoaded(true);
   }, [dispatch]);
 
   useEffect(() => {

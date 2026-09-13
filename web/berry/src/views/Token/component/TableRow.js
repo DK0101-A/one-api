@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from 'utils/apiBaseUrl';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -124,12 +125,7 @@ export default function TokensTableRow({ item, manageToken, handleOpenModal, set
   ]);
 
   const handleCopy = (option, type) => {
-    let serverAddress = '';
-    if (siteInfo?.server_address) {
-      serverAddress = siteInfo.server_address;
-    } else {
-      serverAddress = window.location.host;
-    }
+    let serverAddress = getApiBaseUrl(siteInfo?.server_address).replace(/\/v1$/, '');
 
     if (option.encode) {
       serverAddress = encodeURIComponent(serverAddress);

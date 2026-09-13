@@ -14,7 +14,7 @@ const AuthGuard = ({ children }) => {
     }
   }, [account, navigate, isUserLoaded]);
 
-  return children;
+  return isUserLoaded && account.user ? children : null;
 };
 
 export default AuthGuard;

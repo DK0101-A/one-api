@@ -47,6 +47,10 @@ const OtherRoutes = {
       element: <ResetPassword />
     },
     {
+      path: '/oauth/wechat',
+      element: <AuthLogin />
+    },
+    {
       path: '/oauth/github',
       element: <GitHubOAuth />
     },

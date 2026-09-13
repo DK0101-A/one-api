@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 // material-ui
@@ -50,19 +50,20 @@ const LoginForm = ({ ...others }) => {
   const [smsCountdown, setSmsCountdown] = useState(0);
   const [smsPhone, setSmsPhone] = useState('');
   const [smsCode, setSmsCode] = useState('');
-  const [smsName, setSmsName] = useState('');
+  const smsName = '';
   const [smsCaptchaAns, setSmsCaptchaAns] = useState('');
   const [smsLoading, setSmsLoading] = useState(false);
   const [smsError, setSmsError] = useState('');
 
   // -- WeChat state --
-  const [wxName, setWxName] = useState('');
+  const wxCallbackHandled = useRef(false);
   const [wxLoading, setWxLoading] = useState(false);
   const [wxError, setWxError] = useState('');
 
   const loadCaptcha = useCallback(async () => {
     const data = await getCaptcha();
-    if (data) setCaptcha(data);
+    setCaptcha(data?.token && data?.question ? data : null);
+    setSmsCaptchaAns('');
   }, [getCaptcha]);
 
   useEffect(() => {
@@ -124,14 +125,48 @@ const LoginForm = ({ ...others }) => {
     if (!success) setSmsError(message || '验证失败');
   };
 
-  // -- WeChat: login --
+  // Only exchange a real OAuth callback that matches this browser's login attempt.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (!code || wxCallbackHandled.current) return;
+    wxCallbackHandled.current = true;
+    setTabValue(TAB_WECHAT);
+    const expectedState = sessionStorage.getItem('d1hub_wechat_state');
+    sessionStorage.removeItem('d1hub_wechat_state');
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!expectedState || params.get('state') !== expectedState) {
+      setWxError('微信登录会话已失效，请重新扫码');
+      return;
+    }
+    setWxLoading(true);
+    wechatLogin(code, '', expectedState).then(({ success, message }) => {
+      setWxLoading(false);
+      if (!success) setWxError(message || '微信登录失败');
+    });
+    // A callback must be consumed once, including after a re-render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleWechatLogin = async () => {
     setWxError('');
     setWxLoading(true);
-    const code = 'wx_sim_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-    const { success, message } = await wechatLogin(code, wxName);
-    setWxLoading(false);
-    if (!success) setWxError(message || '微信登录失败');
+    try {
+      const params = new URLSearchParams({ redirect_uri: `${window.location.origin}/oauth/wechat`, kind: 'web' });
+      const response = await fetch(`/d1hub/auth/wechat-oauth-url?${params}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || '微信扫码登录暂未开放');
+      const state = data.state;
+      const url = new URL(data.url);
+      if (!state || state.length < 24 || url.protocol !== 'https:' || url.hostname !== 'open.weixin.qq.com' || !url.searchParams.get('appid') || url.searchParams.get('state') !== state) {
+        throw new Error('微信扫码登录暂未配置完成，请使用账号登录');
+      }
+      sessionStorage.setItem('d1hub_wechat_state', state);
+      window.location.assign(url.href);
+    } catch (error) {
+      setWxError(error.message || '微信登录失败');
+      setWxLoading(false);
+    }
   };
 
   // -- Render: SMS tab --
@@ -148,13 +183,14 @@ const LoginForm = ({ ...others }) => {
           />
         </FormControl>
 
+        <Typography variant="body2">{captcha?.question || '验证码未加载，请点击刷新'}</Typography>
         <Stack direction="row" spacing={1}>
           <FormControl sx={{ flex: 1 }}>
             <InputLabel>图形验证码</InputLabel>
             <OutlinedInput
               value={smsCaptchaAns}
               onChange={(e) => setSmsCaptchaAns(e.target.value)}
-              placeholder={captcha?.question || '加载中...'}
+              placeholder="请输入计算结果"
             />
           </FormControl>
           <Button

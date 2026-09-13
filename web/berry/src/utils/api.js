@@ -2,7 +2,7 @@ import { showError } from './common';
 import axios from 'axios';
 import { store } from 'store/index';
 import { LOGIN } from 'store/actions';
-import config from 'config';
+
 
 export const API = axios.create({
   baseURL: process.env.REACT_APP_SERVER ? process.env.REACT_APP_SERVER : '/'
@@ -24,11 +24,16 @@ API.interceptors.request.use((config) => {
 });
 
 API.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.success === false && /token.*(无效|失效|过期|invalid|expired)|未登录|unauthorized/i.test(response.data.message || '')) {
+      clearAuth();
+      return Promise.reject(new Error(response.data.message || '登录已失效，请重新登录'));
+    }
+    return response;
+  },
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('user');
-      store.dispatch({ type: LOGIN, payload: null });
+      clearAuth();
       // 401 handled by PrivateRoute
     }
 
@@ -39,5 +44,12 @@ API.interceptors.response.use(
     if (!error.config?.disableErrorToast) {
       showError(error);
     }
+    return Promise.reject(error);
   }
 );
+
+export function clearAuth() {
+  localStorage.removeItem('user');
+  localStorage.removeItem('d1easytrans_auth');
+  store.dispatch({ type: LOGIN, payload: null });
+}

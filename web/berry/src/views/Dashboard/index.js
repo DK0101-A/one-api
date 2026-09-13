@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from 'utils/apiBaseUrl';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -30,7 +31,8 @@ const Dashboard = () => {
   const [requestChart, setRequestChart] = useState(null);
   const [quotaChart, setQuotaChart] = useState(null);
   const [tokenChart, setTokenChart] = useState(null);
-  const [user, setUser] = useState({});
+  const [user, setUser] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [availableModels, setAvailableModels] = useState([]);
 
   const userDashboard = async () => {
@@ -45,6 +47,7 @@ const Dashboard = () => {
         setStatisticalData(getBarDataGroup(data));
       }
     } else {
+      setLoadError(true);
       showError(message);
     }
     setLoading(false);
@@ -56,6 +59,7 @@ const Dashboard = () => {
     if (success) {
       setUser(data);
     } else {
+      setLoadError(true);
       showError(message);
     }
   };
@@ -66,17 +70,18 @@ const Dashboard = () => {
     if (success) {
       setAvailableModels(Array.isArray(data) ? data : []);
     } else {
+      setLoadError(true);
       showError(message);
     }
   };
 
   useEffect(() => {
-    userDashboard();
-    loadUser();
-    loadAvailableModels();
+    Promise.all([userDashboard(), loadUser(), loadAvailableModels()])
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
   }, []);
 
-  const apiBaseUrl = `${(siteInfo.server_address || window.location.origin).replace(/\/$/, '')}/v1`;
+  const apiBaseUrl = getApiBaseUrl(siteInfo.server_address);
   const quotaValue = Number(user?.quota || 0);
   const usedQuotaValue = Number(user?.used_quota || 0);
   const totalQuotaValue = quotaValue + usedQuotaValue;
@@ -84,21 +89,21 @@ const Dashboard = () => {
   const statCards = [
     {
       title: '今日请求',
-      value: requestChart?.todayValue || '0',
+      value: requestChart?.todayValue ?? '—',
       caption: 'OpenAI-compatible 调用',
       icon: IconActivity,
       color: theme.palette.primary.main
     },
     {
       title: '今日消耗',
-      value: quotaChart?.todayValue || '$0',
+      value: quotaChart?.todayValue ?? '—',
       caption: '统一额度计费',
       icon: IconCoin,
       color: theme.palette.warning.dark
     },
     {
       title: '今日 Token',
-      value: tokenChart?.todayValue || '0',
+      value: tokenChart?.todayValue ?? '—',
       caption: 'Prompt + Completion',
       icon: IconChartBar,
       color: theme.palette.success.dark
@@ -110,8 +115,8 @@ const Dashboard = () => {
     { title: '账户充值', desc: '补充 D1Hub 调用额度', url: '/panel/topup', icon: IconWallet }
   ];
   const sampleModels = availableModels.slice(0, 8);
-  const sampleModel = sampleModels[0] || 'qwen-plus';
-  const modelCapabilities = sampleModels.length > 0 ? sampleModels : ['qwen-plus', 'qwen-vl-plus', 'deepseek-chat', 'qwen-max'];
+  const sampleModel = sampleModels[0] || '<模型名称>';
+  const modelCapabilities = sampleModels;
   const curlExample = `curl ${apiBaseUrl}/chat/completions \\
   -H "Authorization: Bearer sk-..." \\
   -H "Content-Type: application/json" \\
@@ -119,6 +124,7 @@ const Dashboard = () => {
 
   return (
     <Grid container spacing={gridSpacing}>
+      {loadError && <Grid item xs={12}><Typography color="error">数据加载失败，请刷新重试。</Typography></Grid>}
       <Grid item xs={12}>
         <MainCard
           contentSX={{ p: { xs: 2.25, md: 3 } }}
@@ -187,7 +193,7 @@ const Dashboard = () => {
                         当前余额
                       </Typography>
                       <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 800, mt: 0.5 }}>
-                        ${calculateQuota(quotaValue)}
+                        {user ? `$${calculateQuota(quotaValue)}` : '—'}
                       </Typography>
                     </Box>
                     <IconWallet size={34} color="#5eead4" />
@@ -219,7 +225,7 @@ const Dashboard = () => {
                         累计使用
                       </Typography>
                       <Typography variant="h4" sx={{ color: '#ffffff' }}>
-                        ${calculateQuota(usedQuotaValue)}
+                        {user ? `$${calculateQuota(usedQuotaValue)}` : '—'}
                       </Typography>
                     </Box>
                     <Box sx={{ textAlign: 'right' }}>
@@ -227,7 +233,7 @@ const Dashboard = () => {
                         累计调用
                       </Typography>
                       <Typography variant="h4" sx={{ color: '#ffffff' }}>
-                        {renderNumber(user?.request_count || 0)}
+                        {user ? renderNumber(user.request_count || 0) : '—'}
                       </Typography>
                     </Box>
                   </Stack>
@@ -409,6 +415,7 @@ const Dashboard = () => {
                   这里展示当前账户可调用的模型能力。模型权限来自 API Key 与用户分组配置，适合交付前给客户做快速确认。
                 </Typography>
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {!modelCapabilities.length && <Typography color="text.secondary">{isLoading ? '正在加载模型…' : loadError ? '模型加载失败' : '当前没有可用模型'}</Typography>}
                   {modelCapabilities.map((item) => (
                     <Chip key={item} label={item} sx={{ bgcolor: alpha(theme.palette.primary.main, 0.08), color: 'primary.dark' }} />
                   ))}
